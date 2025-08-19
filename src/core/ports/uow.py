@@ -1,8 +1,8 @@
 # core/ports/uow.py
 from typing import ContextManager, Protocol, runtime_checkable
-from repositories.contact import ContactRepo
-from repositories.message import MessageRepo
-from repositories.outbox import OutboxRepo
+from .repositories.contact import ContactRepo
+from .repositories.message import MessageRepo
+from .repositories.outbox import OutboxRepo
 
 @runtime_checkable
 class UnitOfWorkPort(Protocol):
