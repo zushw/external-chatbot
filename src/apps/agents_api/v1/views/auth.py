@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework import status
 
-from apps.agents_api.v1.serializer.auth import SignupSerializer, LoginSerializer
+from apps.agents_api.v1.serializers.auth import SignupSerializer, LoginSerializer
 from apps.agents_api.v1.types.auth import SignupIn, TokenOut, LoginIn
 from apps.agents_api.v1.services.auth import create_user, build_token_response, authenticate_user
 
