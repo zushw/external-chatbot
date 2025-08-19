@@ -1,5 +1,6 @@
 from django.urls import path
 from apps.agents_api.v1.views.auth import SignupAPIView, LoginAPIView
+from apps.agents_api.v1.views.message_search import MessageSearchAPIView
 from apps.agents_api.v1.views.message_send import SendAgentMessageAPIView
 
 urlpatterns = [
@@ -9,4 +10,6 @@ urlpatterns = [
 
     # messaging
     path("v1/message/send", SendAgentMessageAPIView.as_view(), name="send_message"),
+    path("v1/message/search", MessageSearchAPIView.as_view(), name="messages_search"),
+
 ]
