@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 from apps.auth_app.adapters.token_auth import AgentPrincipal
-from apps.agents_api.v1.serializer.message import SendMessageSerializer
+from apps.agents_api.v1.serializers.message import SendMessageSerializer
 
 from core.domain.usecases.send_agent_message import (
     OutboundMessageDTO,
