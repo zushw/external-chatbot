@@ -17,6 +17,9 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
+from apps.webhooks.views.telegram import TelegramWebhookView
+
 urlpatterns = [
     path("", include("apps.agents_api.v1.routers")),
+    path("", include("apps.webhooks.routers")),
 ]
