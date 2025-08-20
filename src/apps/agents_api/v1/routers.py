@@ -1,6 +1,7 @@
 from django.urls import path
 from apps.agents_api.v1.views.auth import SignupAPIView, LoginAPIView
 from apps.agents_api.v1.views.channel_token import ChannelTokenUpdateAPIView
+
 from apps.agents_api.v1.views.message_search import MessageSearchAPIView
 from apps.agents_api.v1.views.message_send import SendAgentMessageAPIView
 
