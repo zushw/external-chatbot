@@ -1,4 +1,3 @@
-# apps/agents_api/v1/views/message_search_post.py
 from typing import Any, Dict, TypedDict, cast
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
@@ -69,4 +68,5 @@ class MessageSearchAPIView(APIView):
                 "total_pages": total_pages,
                 "total_items": total,
             }
+
         })

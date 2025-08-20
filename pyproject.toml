@@ -58,7 +58,8 @@ dependencies = [
     "virtualenv (==20.32.0)",
     "xattr (==1.2.0)",
     "zstandard (==0.24.0)",
-    "dotenv (>=0.9.9,<0.10.0)"
+    "dotenv (>=0.9.9,<0.10.0)",
+    "python-telegram-bot (>=22.3,<23.0)"
 ]
 
 
