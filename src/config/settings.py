@@ -15,9 +15,28 @@ from pathlib import Path
 from dotenv import load_dotenv, find_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent  # .../src/config -> .../src
 
-load_dotenv(find_dotenv(usecwd=True))
+try:
+    from dotenv import load_dotenv, find_dotenv
+    # find .env starting from CWD and walking up; fallback to common candidates
+    env_file = find_dotenv(filename=".env", usecwd=True)
+    if not env_file:
+        # try typical locations relative to settings
+        candidates = [
+            BASE_DIR.parent / ".env",
+            BASE_DIR / ".env", 
+        ]
+        for c in candidates:
+            if c.exists():
+                env_file = str(c)
+                break
+    if env_file:
+        load_dotenv(env_file, override=False)
+    else:
+        pass
+except Exception:
+    pass
 
 # SECRET_KEY = getenv("SECRET_KEY", "dev-secret")
 DEBUG = getenv("DEBUG", "0").lower() in ("1", "true", "yes", "on")
@@ -32,8 +51,7 @@ SECRET_KEY = 'django-insecure-(0rbu-j!se95rv$-%8wpp_dmo!srlsq74t)6arcy)7%u5dg3)y
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = ["*"]
 
 # Application definition
 

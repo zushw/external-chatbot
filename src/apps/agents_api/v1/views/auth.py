@@ -1,4 +1,3 @@
-# src/apps/agents_api/v1/views/auth_signup.py
 from typing import cast
 from rest_framework.views import APIView
 from rest_framework.response import Response
