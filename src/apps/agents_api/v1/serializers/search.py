@@ -7,4 +7,6 @@ class SearchRequestSerializer(serializers.Serializer):
         required=False,
         child=serializers.ChoiceField(choices=["asc", "desc"]),
     )
+
     filters = serializers.DictField(required=False)
+

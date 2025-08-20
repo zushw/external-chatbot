@@ -68,4 +68,5 @@ class MessageSearchAPIView(APIView):
                 "total_pages": total_pages,
                 "total_items": total,
             }
+
         })
