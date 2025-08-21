@@ -92,6 +92,12 @@ CELERY_TASK_TRACK_STARTED = True
 
 # Run daily at 03:00 America/Sao_Paulo
 CELERY_BEAT_SCHEDULE = {
+    "outbox-drain-every-10s": {
+        "task": "outbox.drain",
+        "schedule": 10.0, 
+        "kwargs": {"limit": 100, "max_loops": 5, "stop_on_idle": True},
+        "options": {"queue": "celery"},
+    },
     "purge-old-messages-daily": {
         "task": "maintenance.purge_old_messages",
         "schedule": crontab(hour=3, minute=0),
