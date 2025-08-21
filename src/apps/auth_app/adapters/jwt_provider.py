@@ -1,12 +1,12 @@
-# apps/auth/adapters/jwt_provider.py
-import os, jwt, time
-
-def _ttl_default() -> int:
-    return int(os.getenv("AUTH_JWT_TTL_DEFAULT", "3600"))
+from __future__ import annotations
+import os
+import time
+import jwt
 
 def encode_token(*, user_id: int, username: str | None = None, ttl_seconds: int | None = None) -> str:
+    """Build a signed JWT with iat/exp/iss."""
     now = int(time.time())
-    ttl = int(ttl_seconds or _ttl_default())
+    ttl = int(ttl_seconds or int(os.getenv("AUTH_JWT_TTL", "28800")))  # 8h default
     payload = {
         "sub": str(user_id),
         "username": username,
@@ -14,8 +14,11 @@ def encode_token(*, user_id: int, username: str | None = None, ttl_seconds: int 
         "exp": now + ttl,
         "iss": os.getenv("AUTH_JWT_ISSUER", "hexapp"),
     }
-    return jwt.encode(payload, os.getenv("AUTH_JWT_SECRET", "dev-secret"),
-                      algorithm=os.getenv("AUTH_JWT_ALGORITHM", "HS256"))
+    return jwt.encode(
+        payload,
+        os.getenv("AUTH_JWT_SECRET", "dev-secret"),
+        algorithm=os.getenv("AUTH_JWT_ALGORITHM", "HS256"),
+    )
 
 def decode_token(token: str) -> dict:
     return jwt.decode(
