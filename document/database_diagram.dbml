@@ -1,0 +1,115 @@
+// Database Schema for Customer Support System
+// Uses DBML (Database Markup Language) - https://dbml.dbdiagram.io/docs
+
+Table user {
+  id integer [primary key, increment]
+  uuid varchar [default: `uuid_generate_v4()`, unique, note: "Universal unique identifier"]
+  username varchar [not null, unique, note: "Unique login identifier"]
+  name varchar [not null]
+  password varchar [not null, note: "Hashed password storage"]
+  active boolean [default: true, note: "Soft delete flag"]
+  created_at timestamp [default: `now()`]
+
+  indexes {
+    username [name: 'idx_user_username']
+  }
+}
+
+Table channel {
+  id integer [primary key, increment]
+  uuid varchar [default: `uuid_generate_v4()`, unique]
+  name varchar [not null, unique, note: "e.g. 'telegram', 'whatsapp'"]
+  settings json [note: "Per-channel settings (tokens, webhook_secret etc.)"]
+  created_at timestamp [default: `now()`]
+
+  indexes {
+    name [name: 'idx_channel_name']
+  }
+}
+
+Table contact {
+  id integer [primary key, increment]
+  uuid varchar [default: `uuid_generate_v4()`, unique]
+  external_id varchar [not null, note: "Channel-side id (e.g., Telegram chat_id)"]
+  channel_id integer [not null, note: "Source channel"]
+  meta json [note: "Additional metadata from channel"]
+  created_at timestamp [default: `now()`]
+
+  indexes {
+    (channel_id, external_id) [unique, name: 'idx_contact_channel_external']
+  }
+}
+
+Table message {
+  id integer [primary key, increment]
+  uuid varchar [default: `uuid_generate_v4()`, unique]
+  contact_id integer [not null, note: "FK to contact"]
+  user_id integer [null, note: "Only for agent-originated messages (nullable)"]
+  body text [note: "Message content"]
+  direction enum('inbound', 'outbound') [not null, default: 'inbound', note: "Message direction"]
+  status enum('received', 'queued', 'sent', 'delivered', 'failed') [not null, default: 'received', note: "Processing state"]
+  channel_message_id varchar [null, note: "Provider message id for reconciliation"]
+  attachments_count integer [not null, default: 0]
+  created_at timestamp [default: `now()`]
+
+  indexes {
+    (contact_id, created_at desc) [name: 'idx_message_contact_created']
+    status [name: 'idx_message_status']
+    created_at [name: 'idx_message_created_at']
+  }
+}
+
+Table webhook_event {
+  id integer [primary key, increment]
+  channel_id integer [not null, note: "Channel that triggered the webhook (e.g., telegram)"]
+  external_event_id varchar [not null, note: "Provider event/update id (string for compat)"]
+  received_at timestamp [default: `now()`, note: "When the event was received"]
+  processed_at timestamp [null, note: "When the event was processed"]
+  status enum('new', 'processed', 'error') [not null, default: 'new', note: "Processing status"]
+  error text [null, note: "Error message if processing failed"]
+  payload json [note: "Raw provider payload"]
+
+  indexes {
+    (channel_id, external_event_id) [unique, name: 'idx_webhook_event_channel_external']
+    status [name: 'idx_webhook_event_status']
+  }
+}
+
+Table outbox_event {
+  id integer [primary key, increment]
+  event_type varchar [not null, note: "Domain event type (e.g., OutboundMessageQueued)"]
+  aggregate varchar [not null, note: "Aggregate name, e.g. 'message'"]
+  aggregate_id integer [not null, note: "Aggregate PK"]
+  payload json [not null, note: "Event payload"]
+  occurred_at timestamp [default: `now()`, note: "When the event was recorded"]
+  processed_at timestamp [null, note: "When the event was handled"]
+  attempts integer [not null, default: 0, note: "Number of processing attempts"]
+
+  indexes {
+    processed_at [name: 'idx_outbox_processed_at']
+    attempts [name: 'idx_outbox_attempts']
+    event_type [name: 'idx_outbox_event_type']
+  }
+}
+
+Table faq_entry {
+  id integer [primary key, increment]
+  question varchar [not null, note: "FAQ question (canonical form)"]
+  answer text [not null, note: "Answer text returned to users"]
+  keywords text [note: "Optional keywords/aliases to improve matching"]
+  active boolean [not null, default: true]
+  hits integer [not null, default: 0, note: "Usage counter (optional logic)"]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp [default: `now()`]
+
+  indexes {
+    (active) [name: 'idx_faq_active']
+    question [name: 'idx_faq_question_ci']  
+  }
+}
+
+// Relationships
+Ref: contact.channel_id > channel.id [delete: cascade]
+Ref: message.contact_id > contact.id [delete: cascade]
+Ref: message.user_id > user.id
+Ref: webhook_event.channel_id > channel.id [delete: cascade]
