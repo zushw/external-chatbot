@@ -1,21 +1,9 @@
 from __future__ import annotations
-import os, asyncio
+import os
 from django.core.management.base import BaseCommand, CommandError
-from telegram import Bot
-
-async def _set_webhook(bot: Bot, url: str) -> None:
-    ok = await bot.set_webhook(url=url)
-    if not ok:
-        raise CommandError("set_webhook returned ok=False")
-
-async def _delete_webhook(bot: Bot) -> None:
-    ok = await bot.delete_webhook(drop_pending_updates=True)
-    if not ok:
-        raise CommandError("delete_webhook returned ok=False")
-
-async def _get_me(bot: Bot) -> dict:
-    me = await bot.get_me()
-    return {"id": me.id, "username": me.username, "name": me.full_name}
+from apps.infra.services.telegram_webhook_ptb import (
+    set_webhook_sync, delete_webhook_sync, get_me_sync
+)
 
 class Command(BaseCommand):
     help = "Telegram helpers: set-webhook|delete-webhook|get-me"
@@ -30,22 +18,22 @@ class Command(BaseCommand):
         secret = (ch.settings or {}).get("webhook_secret") or os.getenv("TELEGRAM_WEBHOOK_SECRET")
         base = os.getenv("PUBLIC_BASE_URL")
 
-        if opts["action"] == "set-webhook":
+        action = opts["action"]
+        if action == "set-webhook":
             if not (token and secret and base):
                 raise CommandError("Missing bot_token/webhook_secret/PUBLIC_BASE_URL")
-            bot = Bot(token=token)
             url = f"{base.rstrip('/')}/webhooks/telegram/{secret}"
-            asyncio.run(_set_webhook(bot, url))
+            set_webhook_sync(token=token, url=url)
             self.stdout.write(self.style.SUCCESS(f"Webhook set to {url}"))
-        elif opts["action"] == "delete-webhook":
+
+        elif action == "delete-webhook":
             if not token:
                 raise CommandError("Missing bot_token")
-            bot = Bot(token=token)
-            asyncio.run(bot.delete_webhook(drop_pending_updates=True))
+            delete_webhook_sync(token=token, drop_pending_updates=True)
             self.stdout.write(self.style.SUCCESS("Webhook deleted."))
-        else:
+
+        else:  # get-me
             if not token:
                 raise CommandError("Missing bot_token")
-            bot = Bot(token=token)
-            me = asyncio.run(bot.get_me())
-            self.stdout.write(str({"id": me.id, "username": me.username, "name": me.full_name}))
+            me = get_me_sync(token=token)
+            self.stdout.write(str(me))
