@@ -1,4 +1,6 @@
-from typing import TypedDict
+# apps/infra/mappers/auth.py
+from __future__ import annotations
+from typing import TypedDict, Literal
 
 class SignupIn(TypedDict):
     username: str
@@ -9,13 +11,7 @@ class LoginIn(TypedDict):
     username: str
     password: str
 
-class UserOut(TypedDict):
-    id: int
-    uuid: str
-    username: str
-    name: str
-
 class TokenOut(TypedDict):
     access_token: str
-    token_type: str
-    user: UserOut
+    token_type: Literal["bearer"]
+    expires_in: int
