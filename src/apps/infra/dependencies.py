@@ -1,7 +1,8 @@
-# src/apps/infra/dependencies.py
 import os
 from apps.infra.adapters.clients.telegram import TelegramClientPTB
+from apps.infra.adapters.repositories.webhook_event import DjangoWebhookEventRepo
 from core.ports.clients.messaging import ChannelClient
+from core.ports.repositories import webhook_event
 from core.ports.uow import UnitOfWorkPort
 from apps.infra import models as orm
 from apps.infra.adapters.repositories.uow_django import DjangoUnitOfWork
@@ -17,6 +18,7 @@ def uow() -> UnitOfWorkPort:
         contacts=DjangoContactRepo(),
         messages=DjangoMessageRepo(),
         outbox=DjangoOutboxRepo(),
+        webhook_events=DjangoWebhookEventRepo(),
     )
 
 def channel_client_provider(channel_id: int) -> ChannelClient:

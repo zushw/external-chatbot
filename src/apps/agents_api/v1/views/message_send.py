@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from typing import TypedDict, cast
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -13,6 +14,7 @@ from core.domain.usecases.send_agent_message import (
 )
 
 from apps.infra import dependencies
+from core.dto.message import SendMessageResponse
 
 
 class _SendMsgData(TypedDict):
@@ -47,7 +49,5 @@ class SendAgentMessageAPIView(APIView):
         except SendAgentMessageError as e:
             return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-        return Response(
-            {"message_id": message_id, "status": "queued"},
-            status=status.HTTP_202_ACCEPTED,
-        )
+        return Response(asdict(SendMessageResponse(message_id=message_id)), status=status.HTTP_202_ACCEPTED)
+

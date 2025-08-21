@@ -1,5 +1,6 @@
+from __future__ import annotations
 from dataclasses import dataclass
-from typing import Optional, Protocol, runtime_checkable
+from typing import Optional, Protocol
 
 @dataclass(frozen=True)
 class ContactWithChannel:
@@ -7,12 +8,7 @@ class ContactWithChannel:
     channel_id: int
     external_id: str
 
-@runtime_checkable
 class ContactRepo(Protocol):
-    def get_with_channel(self, contact_id: int) -> Optional[ContactWithChannel]:
-        """Return contact+channel info or None."""
-        ...
-
-    def get_id_by_uuid(self, contact_uuid: str) -> Optional[int]:
-        """Resolve internal id from UUID or None."""
-        ...
+    def get_with_channel(self, contact_id: int) -> Optional[ContactWithChannel]: ...
+    def get_id_by_uuid(self, contact_uuid: str) -> Optional[int]: ...
+    def get_or_create_by_channel_external(self, *, channel_id: int, external_id: str) -> ContactWithChannel: ...
