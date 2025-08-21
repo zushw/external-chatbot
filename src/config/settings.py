@@ -11,8 +11,11 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from os import getenv
+import os
 from pathlib import Path
 from dotenv import load_dotenv, find_dotenv
+
+from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent  # .../src/config -> .../src
@@ -69,6 +72,22 @@ INSTALLED_APPS = [
     # 'apps.webhooks'
 ]
 
+CELERY_BROKER_URL        = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
+CELERY_RESULT_BACKEND    = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/0")
+CELERY_TIMEZONE          = "America/Sao_Paulo"
+CELERY_TASK_ACKS_LATE    = True
+CELERY_TASK_TRACK_STARTED = True
+
+# Run daily at 03:00 America/Sao_Paulo
+CELERY_BEAT_SCHEDULE = {
+    "purge-old-messages-daily": {
+        "task": "maintenance.purge_old_messages",
+        "schedule": crontab(hour=3, minute=0),
+        "kwargs": {"older_than_days": 30, "batch_size": 1000},
+        "options": {"queue": "celery"},
+    },
+}
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "apps.auth_app.adapters.token_auth.BearerJWTAuthentication",
@@ -87,6 +106,11 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+CELERY_IMPORTS = (
+    "apps.infra.tasks.message_cleanup",
+    "apps.infra.tasks.outbox",
+)
 
 ROOT_URLCONF = 'config.urls'
 
@@ -111,12 +135,6 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
 
 
 # Password validation
